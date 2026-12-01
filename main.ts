@@ -53,6 +53,11 @@ const MAX_SLIPPAGE_BPS = 300;
 let filledBuys = 0;
 
 await runBars({
+  // Defensive reset: a fresh execution starts with zero filled buys. (runBars
+  // constructs a new state per execution, so this only guards against reuse.)
+  onHello() {
+    filledBuys = 0;
+  },
   onBatch(state: BarsState, batch: Batch) {
     // Reconcile with what the harness says filled on the previous bar.
     for (const fill of batch.fills) {
